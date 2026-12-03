@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Shopee – Callback de autorização</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6f6f6;color:#222;margin:0;padding:40px 16px}
+  .card{max-width:560px;margin:0 auto;background:#fff;border-radius:12px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+  h1{font-size:20px;margin:0 0 6px}
+  p{color:#555;margin:0 0 20px}
+  .row{margin-bottom:14px}
+  label{display:block;font-size:12px;text-transform:uppercase;color:#888;margin-bottom:4px}
+  .val{display:flex;gap:8px}
+  input{flex:1;font-family:monospace;font-size:14px;padding:10px;border:1px solid #ddd;border-radius:8px;background:#fafafa}
+  button{padding:10px 14px;border:0;border-radius:8px;background:#ee4d2d;color:#fff;cursor:pointer}
+  .ok{color:#1a7f37}.err{color:#c62828}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="title">Autorização Shopee</h1>
+  <p id="msg">Lendo os parâmetros retornados pela Shopee…</p>
+  <div id="fields"></div>
+</div>
+<script>
+  var params = new URLSearchParams(location.search);
+  var keys = ["code", "shop_id", "main_account_id"];
+  var fields = document.getElementById("fields");
+  var found = 0;
+  keys.forEach(function (k) {
+    var v = params.get(k);
+    if (!v) return;
+    found++;
+    var row = document.createElement("div"); row.className = "row";
+    var lb = document.createElement("label"); lb.textContent = k;
+    var wrap = document.createElement("div"); wrap.className = "val";
+    var inp = document.createElement("input"); inp.readOnly = true; inp.value = v;
+    var bt = document.createElement("button"); bt.textContent = "Copiar";
+    bt.onclick = function () {
+      inp.select();
+      (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject())
+        .catch(function () { document.execCommand("copy"); });
+      bt.textContent = "Copiado!";
+      setTimeout(function () { bt.textContent = "Copiar"; }, 1500);
+    };
+    wrap.appendChild(inp); wrap.appendChild(bt);
+    row.appendChild(lb); row.appendChild(wrap);
+    fields.appendChild(row);
+  });
+  var msg = document.getElementById("msg");
+  if (params.get("code")) {
+    msg.className = "ok";
+    msg.textContent = "Loja autorizada. Copie os dados abaixo para o seu ERP. O code expira em poucos minutos e só pode ser usado uma vez.";
+  } else if (found === 0) {
+    msg.textContent = "Esta é a URL de redirect do app. Nenhum parâmetro de autorização foi recebido.";
+  } else {
+    msg.className = "err";
+    msg.textContent = "Parâmetros recebidos sem o code. Tente autorizar novamente.";
+  }
+</script>
+</body>
+</html>
